@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>C++ 完整教學課程</title>
+<meta name="description" content="C++ 完整教學課程草案，從零基礎到能開發遊戲引擎、繪圖軟體與多人遊戲。內容包括課程規劃、學習說明與逐章講義。">
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #fbfaf7;
+  --fg: #1d1d1f;
+  --muted: #6b6b70;
+  --accent: #2563eb;
+  --surface: #ffffff;
+  --border: #e5e5ea;
+  --code-bg: #f1f2f5;
+  --ok: #15803d;
+  --bad: #b91c1c;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141416;
+    --fg: #ececf1;
+    --muted: #9a9aa3;
+    --accent: #5b8cff;
+    --surface: #1c1c20;
+    --border: #2e2e35;
+    --code-bg: #22222a;
+    --ok: #4ade80;
+    --bad: #f87171;
+    color-scheme: dark;
+  }
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  line-height: 1.8;
+  font-size: 16px;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--bg);
+}
+.topbar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 9;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.brand {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 12px 16px 4px;
+  font-weight: 700;
+  font-size: 17px;
+}
+.tabs {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  gap: 4px;
+  padding: 0 12px;
+}
+.tabs a {
+  flex: 1;
+  text-align: center;
+  padding: 10px 4px;
+  color: var(--muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  font-size: 15px;
+}
+.tabs a.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  font-weight: 600;
+}
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 16px 72px;
+}
+.view { display: none; }
+.view.active { display: block; }
+h1 { font-size: 24px; margin: 0 0 12px; }
+h2 { font-size: 19px; margin: 28px 0 8px; padding-top: 4px; border-top: 1px solid var(--border); }
+h2:first-of-type { border-top: none; }
+h3 { font-size: 16px; margin: 20px 0 6px; }
+h4 { font-size: 15px; margin: 0 0 6px; color: var(--accent); }
+p { margin: 8px 0; }
+ul, ol { padding-left: 1.3em; margin: 6px 0; }
+li { margin: 4px 0; }
+.muted { color: var(--muted); font-size: 14px; }
+.note {
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  padding: 10px 14px;
+  border-radius: 6px;
+  margin: 12px 0;
+}
+.scroll { overflow-x: auto; margin: 10px 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  min-width: 420px;
+}
+th, td {
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+th { color: var(--muted); font-weight: 600; font-size: 14px; }
+pre {
+  background: var(--code-bg);
+  padding: 12px 14px;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 10px 0;
+  font-family: ui-monospace, Consolas, "Cascadia Mono", "Courier New", monospace;
+}
+.tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  margin-left: 4px;
+  vertical-align: middle;
+}
+
+/* ---------- 理解測驗 ---------- */
+.quiz .q {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 14px;
+  margin: 14px 0;
+}
+.quiz .q > p:first-child { font-weight: 600; margin-top: 0; }
+.answer-label { font-size: 14px; color: var(--muted); margin: 12px 0 4px; }
+.answer-row { display: flex; gap: 8px; align-items: stretch; }
+.answer-row input {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+}
+.answer-row textarea {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  min-height: 90px;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  resize: vertical;
+}
+button.primary {
+  font: inherit;
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  cursor: pointer;
+  white-space: nowrap;
+}
+button.link-btn {
+  font: inherit;
+  background: none;
+  border: none;
+  color: var(--accent);
+  padding: 6px 0;
+  margin-top: 6px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.result { margin-top: 10px; font-weight: 600; min-height: 1.2em; }
+.result.correct { color: var(--ok); }
+.result.wrong { color: var(--bad); }
+.result.warn { color: var(--muted); font-weight: 400; }
+.explain {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+.explain[hidden] { display: none; }
+.footer-note { margin-top: 32px; color: var(--muted); font-size: 14px; }
+
+/* ---------- 講義目錄：階段 → 章節（可展開） ---------- */
+details.stage {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  padding: 0 14px;
+  margin: 14px 0;
+}
+details.stage > summary {
+  font-weight: 700;
+  font-size: 17px;
+  padding: 14px 0;
+  cursor: pointer;
+}
+details.chapter {
+  border-top: 1px solid var(--border);
+  padding: 0;
+}
+details.chapter > summary {
+  font-weight: 600;
+  font-size: 16px;
+  color: var(--accent);
+  padding: 12px 0;
+  cursor: pointer;
+}
+details.chapter > :not(summary):first-of-type { margin-top: 4px; }
+details.chapter { padding-bottom: 12px; }
+details.stage[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 4px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">C++ 完整教學課程</div>
+  <nav class="tabs">
+    <a href="#planning" data-tab="planning">課程規劃</a>
+    <a href="#guide" data-tab="guide">說明</a>
+    <a href="#lessons" data-tab="lessons">講義</a>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 課程規劃 ============ -->
+<section id="planning" class="view">
+  <h1>課程規劃</h1>
+  <p>這是一套從零基礎開始、循序漸進的 C++ 課程，目標是能獨立開發 2D／3D 遊戲引擎、繪圖軟體與多人連線遊戲。目前為第一版草案，之後會依實際進度微調。</p>
+
+  <h2>八個階段</h2>
+  <div class="scroll">
+  <table>
+    <tr><th>階段</th><th>主題</th><th>章節</th><th>先修</th></tr>
+    <tr><td>1</td><td>C++ 程式設計基礎</td><td>1–29</td><td>無</td></tr>
+    <tr><td>數學 I</td><td>座標與向量入門</td><td>30–33</td><td>階段 1</td></tr>
+    <tr><td>2</td><td>C++ 核心語言</td><td>34–54</td><td>階段 1、數學 I</td></tr>
+    <tr><td>3</td><td>現代 C++ 與標準函式庫</td><td>55–88</td><td>階段 2</td></tr>
+    <tr><td>4</td><td>資料結構與演算法</td><td>89–112</td><td>階段 3</td></tr>
+    <tr><td>5</td><td>軟體工程與系統程式設計</td><td>113–145</td><td>階段 1 至 4</td></tr>
+    <tr><td>數學 II</td><td>三角函數、點積、叉積與矩陣</td><td>146–153</td><td>數學 I</td></tr>
+    <tr><td>6</td><td>電腦圖學與圖形程式設計</td><td>154–200</td><td>階段 2、3、5、數學 II</td></tr>
+    <tr><td>7</td><td>大型軟體架構與應用開發</td><td>201–248</td><td>階段 4 至 6</td></tr>
+    <tr><td>8</td><td>大型專案實戰</td><td>三個大型專案</td><td>階段 1 至 7</td></tr>
+  </table>
+  </div>
+  <p class="muted">總計 248 章，每章約 20 分鐘，每個階段結束有複習與測驗，並配合實作專案。</p>
+
+  <h2>數學先修</h2>
+  <p>課程假設你還沒有學過三角函數、向量與矩陣，因此加入兩段數學補充：數學 I 在第二階段前學習座標與向量，數學 II 在第六階段前學習三角函數、點積、叉積與矩陣。每章都附練習題。</p>
+
+  <h2>圖形學習的安排</h2>
+  <p>OpenGL 是圖形學習的主線（第 173 至 185 章），學完後能做出含光照與貼圖的 3D 場景。Vulkan 放在後段（第 193 至 200 章）作為進階選修，因為它的入門設定較多，理解 OpenGL 之後再學會更順利。</p>
+
+  <h2>時程估計</h2>
+  <p>平日每週 5 堂，每天 20 至 30 分鐘；周末自由練習或休息。248 章約需 50 週，加上複習、測驗與實作，整體預估 15 至 20 個月。考試週可以暫停，進度只會順延。</p>
+
+  <h2>實作專案</h2>
+  <p>第一至七階段各有 4 至 5 個小型實作，第八階段有三個大型專案：自製 3D 遊戲引擎、2D／3D 繪圖軟體，以及完整的 3D FPS 遊戲（含多人連線）。</p>
+</section>
+
+<!-- ============ 說明 ============ -->
+<section id="guide" class="view">
+  <h1>說明</h1>
+
+  <h2>如何閱讀</h2>
+  <p>依章節順序閱讀即可，每章設計為 20 分鐘左右的閱讀量。每章的結構如下：</p>
+  <ol>
+    <li>本堂課學習目標</li>
+    <li>核心概念</li>
+    <li>深入講解</li>
+    <li>程式碼範例</li>
+    <li>程式碼逐行解析</li>
+    <li>實際應用</li>
+    <li>常見錯誤</li>
+    <li>本堂課重點整理</li>
+    <li>理解測驗</li>
+    <li>課後練習</li>
+  </ol>
+
+  <h2>名詞說明</h2>
+  <ul>
+    <li><strong>章</strong>：一堂課，全課程統一編號。</li>
+    <li><strong>單元</strong>：相關章節的分組。</li>
+    <li><strong>階段</strong>：較大的學習區塊，每個階段結束有測驗與實作。</li>
+    <li><strong>實作</strong>：需要電腦完成的專案，與閱讀分開安排。</li>
+  </ul>
+
+  <h2>標記說明</h2>
+  <ul>
+    <li><span class="tag">核心</span> 必須掌握，之後的課程會直接用到。</li>
+    <li><span class="tag">進階</span> 建議掌握，初次學習可以快速閱讀。</li>
+    <li><span class="tag">可選</span> 不影響主線，可以延後或跳過。</li>
+    <li><span class="tag">新增</span> 原本的規劃沒有，為補足知識缺口而加入。</li>
+    <li><span class="tag">調整</span> 順序或位置有修改。</li>
+  </ul>
+
+  <h2>需要的工具</h2>
+  <p>Windows 電腦、Visual Studio Code，以及 C++ 編譯器（MSVC 或 GCC）。安裝方式在第 4 章說明。通勤時以閱讀為主，需要電腦的作業另外安排。</p>
+
+  <h2>關於練習與測驗</h2>
+  <p>每章結尾有理解測驗。在回答框中輸入答案後按「批改」，系統會立即告訴你對或錯，並顯示詳解。建議先自己作答，再查看詳解。數學章節會附更多練習題。</p>
+</section>
+
+<!-- ============ 講義 ============ -->
+<section id="lessons" class="view">
+  <h1>講義</h1>
+  <p class="muted">目前已收錄第 1、2 章。之後會每週更新一批章節。</p>
+  <p class="muted">講義依「階段」分類，點開階段後再點選章節即可閱讀。</p>
+
+  <details class="stage">
+  <summary>第一階段：C++ 程式設計基礎（第 1 至 29 章）</summary>
+
+  <details class="chapter">
+  <summary>第 1 章：什麼是程式設計 <span class="tag">核心</span></summary>
+  <p class="muted">第一階段｜單元 1-A 認識程式與開發環境｜約 20 分鐘</p>
+
+  <h3>1. 本堂課學習目標</h3>
+  <ul>
+    <li>能說明「程式」是什麼，以及電腦為什麼需要程式。</li>
+    <li>能說明「演算法」（Algorithm）是解決問題的清楚步驟。</li>
+    <li>能用日常生活的例子，寫出一個簡單的演算法。</li>
+    <li>理解「輸入（Input）→ 處理（Process）→ 輸出（Output）」的基本模式。</li>
+  </ul>
+
+  <h3>2. 核心概念</h3>
+  <p>電腦非常快，也很聽話，但它很「老實」。它只會照你給的步驟去做，不會猜你的意思。</p>
+  <ul>
+    <li><strong>程式（Program）</strong>：一連串告訴電腦「該怎麼做」的指令。</li>
+    <li><strong>程式設計（Programming）</strong>：設計這些指令的過程。</li>
+    <li><strong>演算法（Algorithm）</strong>：解決某個問題的明確步驟。演算法是想法，和用哪種語言寫無關。</li>
+  </ul>
+  <div class="note"><strong>生活比喻：食譜</strong><br>食譜就是一種演算法。如果食譜寫「加一點糖」，你可能不知道一點是多少；如果寫「加 1 茶匙糖」，就清楚多了。電腦需要的步驟比食譜還要清楚。</div>
+
+  <h3>3. 深入講解</h3>
+  <p><strong>(1) 步驟必須明確</strong></p>
+  <p>想像要請朋友泡一杯茶：</p>
+  <ul>
+    <li>模糊的說法：「泡一杯茶」</li>
+    <li>明確的說法：「拿一個杯子，放入一包茶包，倒入 200 毫升熱水，等待 3 分鐘，取出茶包」</li>
+  </ul>
+  <p>第二種說法才是電腦需要的。</p>
+
+  <p><strong>(2) 順序很重要</strong></p>
+  <p>「先放茶包、再倒水」和「先倒水、再放茶包」，用到的東西一樣，結果卻可能不同。所以電腦會依照步驟編號，一步一步執行。</p>
+
+  <p><strong>(3) 重複與判斷</strong></p>
+  <p>有些工作需要重複或判斷，例如「重複攪拌，直到糖完全溶解」，或「如果杯子是空的，就倒水；否則直接結束」。這兩種結構會在後面的章節正式學習，現在先有印象即可。</p>
+
+  <p><strong>(4) 輸入、處理與輸出</strong></p>
+  <p>幾乎所有程式都可以拆成三個部分：</p>
+  <pre>輸入（Input）   →   處理（Process）   →   輸出（Output）
+  取得資料           計算、判斷             顯示結果</pre>
+
+  <h3>4. 程式碼範例</h3>
+  <p>本章尚未教 C++ 語法，所以這裡使用<strong>偽代碼（Pseudo-code）</strong>。偽代碼介於日常語言與程式語言之間，不能直接編譯，目的是練習思考步驟。</p>
+
+  <p><strong>範例一：泡茶演算法</strong></p>
+  <pre>步驟 1：拿一個杯子
+步驟 2：放入一包茶包
+步驟 3：倒入 200 毫升熱水
+步驟 4：等待 3 分鐘
+步驟 5：取出茶包
+步驟 6：完成</pre>
+
+  <p><strong>範例二：計算平均分數</strong></p>
+  <pre>輸入：三科成績，分別是 80、90、70
+處理：把三個數字加起來（80 + 90 + 70 = 240），再除以 3
+輸出：平均分數是 80</pre>
+
+  <h3>5. 程式碼逐行解析</h3>
+  <p><strong>範例一</strong></p>
+  <ul>
+    <li>「步驟 1」到「步驟 6」是有順序的，電腦會從上往下依序執行。</li>
+    <li>每一步只做一件事。「拿杯子」和「放茶包」分開，出錯時比較容易找到問題。</li>
+    <li>「200 毫升」與「3 分鐘」是具體的數字，電腦不需要猜。</li>
+  </ul>
+  <p><strong>範例二</strong></p>
+  <ul>
+    <li>「輸入」說明資料從哪裡來。</li>
+    <li>「處理」說明要做什麼計算。</li>
+    <li>「輸出」說明結果要以什麼形式呈現。</li>
+  </ul>
+  <p>這三段就是最基本的程式結構。之後學到的 C++ 程式，也都會有類似的輸入、處理與輸出。</p>
+
+  <h3>6. 實際應用</h3>
+  <ul>
+    <li><strong>遊戲</strong>：玩家按下方向鍵（輸入），程式判斷角色能不能走（處理），然後更新畫面（輸出）。3D 遊戲每秒要重複這個流程幾十次。</li>
+    <li><strong>繪圖軟體</strong>：滑鼠拖曳（輸入），程式計算筆刷經過的位置（處理），在畫布上顯示顏色（輸出）。</li>
+    <li><strong>桌面軟體</strong>：按下「儲存」後，程式把資料寫入檔案。</li>
+  </ul>
+
+  <h3>7. 常見錯誤</h3>
+  <ul>
+    <li><strong>以為電腦懂「大概的意思」</strong>：寫「把東西弄好」，電腦不知道要做什麼。排查方法是問自己：第一次做這件事的人，看了這行會知道怎麼做嗎？</li>
+    <li><strong>步驟順序錯誤</strong>：結果不是預期的。排查方法是一步一步模擬，像電腦一樣執行，每步寫下當前狀態。</li>
+    <li><strong>忘記起始狀態</strong>：杯子裡已經有水，結果多出來。排查方法是在演算法開頭寫明「準備什麼」與「初始狀態」。</li>
+    <li><strong>把演算法和程式語言混為一談</strong>：演算法是想法，程式語言是表達想法的工具。同一個演算法可以用不同語言寫出來。</li>
+  </ul>
+
+  <h3>8. 本堂課重點整理</h3>
+  <ol>
+    <li>程式是一連串給電腦的指令，程式設計就是設計這些指令的過程。</li>
+    <li>演算法是解決問題的明確步驟，與使用哪種語言無關。</li>
+    <li>電腦只會照步驟執行，不會猜測你的意思，所以步驟必須清楚。</li>
+    <li>步驟的順序會影響結果。</li>
+    <li>大多數程式都可以拆成輸入、處理與輸出三部分。</li>
+  </ol>
+
+  <h3>9. 理解測驗</h3>
+  <p class="muted">請先在回答框中作答，按「批改」後會顯示結果與詳解。不想作答也可以直接看詳解。</p>
+
+  <div class="quiz">
+
+    <!-- 第 1 題 -->
+    <div class="q">
+      <p>第 1 題（選擇題）</p>
+      <p>下列哪一項最符合「演算法」的意思？</p>
+      <p>A. 一個已經安裝在電腦裡的軟體<br>B. 解決問題的一組清楚步驟<br>C. 一種程式語言的名稱<br>D. 電腦的硬體零件</p>
+      <div class="answer-label">你的答案（輸入選項字母，例如 A）</div>
+      <div class="answer-row">
+        <input id="q1-input" class="single" type="text" autocomplete="off" placeholder="輸入 A、B、C 或 D">
+        <button class="primary" data-check="q1">批改</button>
+      </div>
+      <div id="q1-result" class="result" aria-live="polite"></div>
+      <button class="link-btn" data-reveal="q1">不作答，直接看詳解</button>
+      <div id="q1-explain" class="explain" hidden>
+        <h4>詳解</h4>
+        <p><strong>參考答案：B</strong></p>
+        <p>演算法的定義是「解決問題的一組清楚步驟」。</p>
+        <ul>
+          <li>A 是「軟體」。軟體可能實作了某個演算法，但軟體本身不等於演算法。</li>
+          <li>C 是「程式語言」，例如 C++、Python，是用來寫演算法的工具。</li>
+          <li>D 是「硬體」，例如 CPU、硬碟，和步驟無關。</li>
+        </ul>
+        <p>判斷的訣竅：問自己「它是不是一連串可以照著做的步驟？」</p>
+      </div>
+    </div>
+
+    <!-- 第 2 題 -->
+    <div class="q">
+      <p>第 2 題（程式碼閱讀題）</p>
+      <pre>步驟 1：輸入一個數字 A
+步驟 2：輸入一個數字 B
+步驟 3：計算 A + B
+步驟 4：輸出結果</pre>
+      <p>如果輸入 A = 3、B = 5，最後輸出的結果是什麼？</p>
+      <div class="answer-label">你的答案（輸入數字）</div>
+      <div class="answer-row">
+        <input id="q2-input" class="single" type="text" autocomplete="off" placeholder="輸入數字">
+        <button class="primary" data-check="q2">批改</button>
+      </div>
+      <div id="q2-result" class="result" aria-live="polite"></div>
+      <button class="link-btn" data-reveal="q2">不作答，直接看詳解</button>
+      <div id="q2-explain" class="explain" hidden>
+        <h4>詳解</h4>
+        <p><strong>參考答案：8</strong></p>
+        <p>程式依照步驟編號由上往下執行：</p>
+        <pre>步驟 1：輸入 A，A = 3
+步驟 2：輸入 B，B = 5
+步驟 3：計算 A + B，3 + 5 = 8
+步驟 4：輸出結果，輸出 8</pre>
+        <p>常見錯誤：</p>
+        <ul>
+          <li>寫成 35：把 3 和 5 接在一起。這裡是數字相加，不是把文字接起來。</li>
+          <li>寫成 3 或 5：忘記了步驟 3 的計算。</li>
+        </ul>
+        <p>這題的重點是：每一步都會改變「目前的狀態」，後面的步驟會用到前面的結果。</p>
+      </div>
+    </div>
+
+    <!-- 第 3 題 -->
+    <div class="q">
+      <p>第 3 題（執行結果預測題）</p>
+      <pre>步驟 1：設定 count 為 0
+步驟 2：重複 3 次：把 count 加 1
+步驟 3：輸出 count</pre>
+      <p>最後輸出的 count 是多少？</p>
+      <div class="answer-label">你的答案（輸入數字）</div>
+      <div class="answer-row">
+        <input id="q3-input" class="single" type="text" autocomplete="off" placeholder="輸入數字">
+        <button class="primary" data-check="q3">批改</button>
+      </div>
+      <div id="q3-result" class="result" aria-live="polite"></div>
+      <button class="link-btn" data-reveal="q3">不作答，直接看詳解</button>
+      <div id="q3-explain" class="explain" hidden>
+        <h4>詳解</h4>
+        <p><strong>參考答案：3</strong></p>
+        <pre>步驟 1：count = 0
+步驟 2 第 1 次：count = 0 + 1 = 1
+步驟 2 第 2 次：count = 1 + 1 = 2
+步驟 2 第 3 次：count = 2 + 1 = 3
+步驟 3：輸出 3</pre>
+        <p>常見錯誤：</p>
+        <ul>
+          <li>寫成 0：忘記重複的過程會改變 count。</li>
+          <li>寫成 4：多算了一次。「重複 3 次」指的是正好 3 次。</li>
+        </ul>
+        <p>這種重複結構在第 20 章「for 迴圈」會正式學習。</p>
+      </div>
+    </div>
+
+    <!-- 第 4 題 -->
+    <div class="q">
+      <p>第 4 題（概念理解題）</p>
+      <p>請用一兩句話說明：為什麼「把水煮熱」不是一個足夠好的步驟？電腦需要什麼樣的步驟描述？</p>
+      <div class="answer-label">你的答案（可以用自己的話回答）</div>
+      <div class="answer-row">
+        <textarea id="q4-input" placeholder="寫下你的答案..."></textarea>
+      </div>
+      <div style="margin-top:8px;"><button class="primary" data-check="q4">批改</button></div>
+      <div id="q4-result" class="result" aria-live="polite"></div>
+      <button class="link-btn" data-reveal="q4">不作答，直接看詳解</button>
+      <div id="q4-explain" class="explain" hidden>
+        <h4>詳解</h4>
+        <p><strong>參考答案（示例）：</strong>「把水煮熱」不夠明確。它沒有說明要加熱到多少溫度、要煮多久，電腦無法判斷什麼時候算完成。好的步驟應該具體，例如「加熱到 100 °C，並持續 3 分鐘」，這樣電腦才能確定何時停止。</p>
+        <p><strong>評分說明：</strong>網頁會檢查你的答案是否包含兩個重點：一是「明確／具體」的概念，二是「溫度、時間、數字或條件」的描述。概念題的判斷只能比對關鍵字，若系統判定不準確，請以參考答案為準。</p>
+        <p><strong>延伸：</strong>電腦只會照做，不會猜測你的意思。這一點會貫穿整門課程。</p>
+      </div>
+    </div>
+
+  </div>
+
+  <h3>10. 課後練習 <span class="tag">不需要電腦</span></h3>
+  <p><strong>寫一份「煮泡麵」的演算法</strong></p>
+  <ul>
+    <li>至少寫 8 個步驟，每個步驟只描述一個動作。</li>
+    <li>每個步驟都要有具體的數字或條件（例如時間、水量）。</li>
+    <li>寫完後，請家人或朋友照著你的步驟做做看，記錄哪裡讓他們卡住，再修改。</li>
+  </ul>
+
+  </details>
+
+  <details class="chapter">
+  <summary>第 2 章：C++ 的歷史與用途 <span class="tag">核心</span></summary>
+  <p class="muted">第一階段｜單元 1-A 認識程式與開發環境｜約 20 分鐘</p>
+
+  <h3>1. 本堂課學習目標</h3>
+  <ul>
+    <li>能簡述 C++ 的發展歷史，並說明它與 C 語言的關係。</li>
+    <li>能說出 C++ 常見的應用領域，並理解為什麼這些領域會選擇它。</li>
+    <li>能比較 C++ 與 Python、C、C#／Java 的優缺點與適用情境。</li>
+    <li>知道「標準版本」（例如 C++20）的意義，以及本課程為什麼以 C++20 為主。</li>
+  </ul>
+
+  <h3>2. 核心概念</h3>
+  <p>C++ 不是憑空出現的語言，而是在另一種語言的基礎上，為了解決實際問題一步一步發展出來的。</p>
+  <ul>
+    <li><strong>C 語言（C）</strong>：1970 年代在貝爾實驗室（Bell Labs）發展的語言，非常接近硬體，執行效率高，至今仍廣泛使用。</li>
+    <li><strong>C++</strong>：以 C 為基礎，加入了「類別（Class）」等功能，讓大型程式比較容易組織與維護。</li>
+    <li><strong>標準（Standard）</strong>：國際組織訂定的語言規範，規定語法與函式庫應該如何運作，讓不同編譯器寫出的程式行為一致。</li>
+  </ul>
+  <div class="note"><strong>生活比喻：從散落的紙張到有目錄的筆記本</strong><br>C 像是一張張只能手寫的紙，什麼都能寫，但內容一多就很難整理。C++ 像是在同一本筆記本上加上目錄、分類與索引，內容再多也找得到。</div>
+
+  <h3>3. 深入講解</h3>
+  <p><strong>(1) 發展歷史</strong></p>
+  <ul>
+    <li>1979 年：Bjarne Stroustrup 在貝爾實驗室開始發展一個叫「帶類別的 C」（C with Classes）的版本。</li>
+    <li>1983 年：正式更名為 C++。名字裡的 <code>++</code> 是 C 語言中「加 1」的運算子，意思是「比 C 再進一步」。</li>
+    <li>1998 年：第一個國際標準 C++98 發布。</li>
+    <li>2011 年：C++11 大改版，加入智慧指標、移動語意、Lambda 等功能，被視為「現代 C++」的起點。</li>
+    <li>2020 年：C++20 加入 Concepts、Ranges、Modules 等功能，是本課程主要使用的版本。</li>
+    <li>2023 年：C++23 發布，持續補充新功能。</li>
+  </ul>
+  <p>每個新版本大約每三年推出一次。</p>
+
+  <p><strong>(2) C++ 用在哪裡？</strong></p>
+  <ul>
+    <li><strong>遊戲引擎</strong>：例如 Unreal Engine 的核心就是用 C++ 寫的。</li>
+    <li><strong>瀏覽器</strong>：Chrome 底層的 Chromium 大量使用 C++。</li>
+    <li><strong>大型桌面軟體</strong>：許多需要大量運算與繪圖的軟體，例如影像處理與 3D 建模工具。</li>
+    <li><strong>金融與高頻交易</strong>：需要極低延遲的系統。</li>
+    <li><strong>嵌入式與機器人</strong>：資源有限的裝置，需要精準控制硬體。</li>
+  </ul>
+
+  <p><strong>(3) 為什麼這些領域選擇 C++？</strong></p>
+  <p>因為它同時具備兩種特性：</p>
+  <ul>
+    <li><strong>接近硬體</strong>：可以控制記憶體怎麼使用、CPU 怎麼運算，效能高。</li>
+    <li><strong>高階抽象</strong>：可以用類別、模板把複雜的系統整理成容易維護的結構。</li>
+  </ul>
+  <p>許多語言只能二選一。C++ 的定位是「效能與抽象兼顧」。</p>
+
+  <p><strong>(4) 和其他語言比較</strong></p>
+  <div class="scroll">
+  <table>
+    <tr><th>語言</th><th>特色</th><th>常見用途</th></tr>
+    <tr><td>Python</td><td>語法簡單、開發快，但執行速度較慢</td><td>資料分析、自動化腳本、AI 工具</td></tr>
+    <tr><td>C</td><td>接近硬體、結構簡單，沒有類別</td><td>作業系統核心、嵌入式系統</td></tr>
+    <tr><td>C++</td><td>效能高，同時支援類別與模板</td><td>遊戲引擎、大型桌面軟體、高效能系統</td></tr>
+    <tr><td>C#／Java</td><td>自動管理記憶體，較安全，但有額外的執行負擔</td><td>Unity 腳本（C#）、企業應用、Android（Java／Kotlin）</td></tr>
+  </table>
+  </div>
+
+  <p><strong>(5) C++ 的優缺點</strong></p>
+  <ul>
+    <li><strong>優點</strong>：執行速度快、可以精細控制記憶體，生態系龐大，可跨平台（Windows、Linux、macOS、行動裝置等）。</li>
+    <li><strong>缺點</strong>：語法複雜，初學門檻高；記憶體錯誤不容易發現；編譯時間較長。</li>
+  </ul>
+  <p>這些缺點正是後面章節要逐一處理的重點。例如智慧指標，就是為了減少記憶體錯誤而設計的。</p>
+
+  <p><strong>(6) 為什麼要認識「標準版本」？</strong></p>
+  <p>C++ 的新功能會在新版本中加入，但網路上的舊範例可能仍使用舊寫法。本課程以 C++20 為主，遇到 C++23 的功能會特別標註。第 4 章安裝編譯器時，會設定要使用的標準版本。</p>
+
+  <h3>4. 程式碼範例</h3>
+  <p>本章還不需要理解語法。下面的程式是讓你先看看 C++ 程式長什麼樣子。它是完整且可以編譯的，你會在第 5 章親手寫出來。</p>
+<pre>// 預覽：C++ 的第一個程式（本章不需要理解每個符號）
+#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; "Hello, C++!\n";
+    return 0;
+}</pre>
+
+  <h3>5. 程式碼逐行解析</h3>
+  <ul>
+    <li><code>#include &lt;iostream&gt;</code>：把「輸入與輸出」的工具箱帶進程式中。（第 6 章詳細說明）</li>
+    <li><code>int main() {</code>：程式從這裡開始執行，像是劇本的開頭。（第 5 章說明）</li>
+    <li><code>std::cout &lt;&lt; "Hello, C++!\n";</code>：把引號內的文字顯示在畫面上，<code>\n</code> 代表換行。（第 14 章說明）</li>
+    <li><code>return 0;</code>：告訴系統這個程式正常結束。（第 5 章說明）</li>
+  </ul>
+  <p>現在你只需要注意三件事：C++ 程式有固定的結構；文字要用引號包起來；程式從 <code>main</code> 開始執行。</p>
+
+  <h3>6. 實際應用</h3>
+  <ul>
+    <li><strong>遊戲</strong>：遊戲引擎每秒需要計算並繪製大量的三角形，C++ 的效能讓它做得到。</li>
+    <li><strong>繪圖軟體</strong>：濾鏡與筆刷需要即時處理大量像素，C++ 能讓操作保持流暢。</li>
+    <li><strong>桌面軟體</strong>：你未來要做的繪圖軟體與遊戲引擎，本質上都屬於 C++ 最擅長的領域。</li>
+  </ul>
+
+  <h3>7. 常見錯誤</h3>
+  <ul>
+    <li><strong>以為 C++ 和 C 完全一樣</strong>：C++ 以 C 為基礎，但加入了類別、模板等功能，寫法與思維有明顯不同。排查方法是確認範例是用哪一種語言寫的。</li>
+    <li><strong>使用過時的寫法</strong>：舊教學可能仍使用 C++98 的寫法，例如手動管理所有記憶體。排查方法是檢查範例的年代，並注意是否使用了智慧指標等現代寫法。</li>
+    <li><strong>以為只能做遊戲</strong>：C++ 的應用範圍很廣，從作業系統、瀏覽器到機器人都有。把它當作通用工具來學，而不是只為單一用途。</li>
+    <li><strong>忽略編譯器與標準的差異</strong>：同一段程式在不同編譯器（MSVC、GCC）上可能出現不同的警告或結果。排查方法是明確指定標準版本，並在兩種編譯器上測試。</li>
+  </ul>
+
+  <h3>8. 本堂課重點整理</h3>
+  <ol>
+    <li>C++ 是在 C 語言的基礎上發展出來的，1983 年正式命名。</li>
+    <li>C++ 同時追求高效能與高階抽象，是遊戲引擎與大型軟體的常見選擇。</li>
+    <li>C++ 的標準由國際組織訂定，C++11 是現代 C++ 的重要分界點。</li>
+    <li>本課程以 C++20 為主，C++23 的功能會特別標註。</li>
+    <li>C++ 的優點是效能與控制力，缺點是語法複雜、記憶體錯誤不易發現。</li>
+  </ol>
+
+  <h3>9. 理解測驗</h3>
+  <p class="muted">請先在回答框中作答，按「批改」後會顯示結果與詳解。不想作答也可以直接看詳解。</p>
+
+  <div class="quiz">
+
+    <!-- 第 2 章 第 1 題 -->
+    <div class="q">
+      <p>第 1 題（選擇題）</p>
+      <p>C++ 是以哪一種語言為基礎發展出來的？</p>
+      <p>A. Python<br>B. C<br>C. Java<br>D. Ruby</p>
+      <div class="answer-label">你的答案（輸入選項字母，例如 A）</div>
+      <div class="answer-row">
+        <input id="c2q1-input" class="single" type="text" autocomplete="off" placeholder="輸入 A、B、C 或 D">
+        <button class="primary" data-check="c2q1">批改</button>
+      </div>
+      <div id="c2q1-result" class="result" aria-live="polite"></div>
+      <button class="link-btn" data-reveal="c2q1">不作答，直接看詳解</button>
+      <div id="c2q1-explain" class="explain" hidden>
+        <h4>詳解</h4>
+        <p><strong>參考答案：B</strong></p>
+        <p>C++ 是 Bjarne Stroustrup 在 C 語言的基礎上發展出來的。最初的名稱是「帶類別的 C」，1983 年才改名為 C++。</p>
+        <ul>
+          <li>Python、Java、Ruby 都是各自獨立發展的語言，與 C++ 的起源無關。</li>
+        </ul>
+        <p>小技巧：名字中的 <code>++</code> 來自 C 的遞增運算子，表示「比 C 再進一步」。</p>
+      </div>
+    </div>
+
+    <!-- 第 2 章 第 2 題 -->
+    <div class="q">
+      <p>第 2 題（選擇題）</p>
+      <p>下列哪一個版本被視為「現代 C++」的重要分界點，引入了智慧指標與移動語意？</p>
+      <p>A. C++98<br>B. C++11<br>C. C++03<br>D. C++23</p>
+      <div class="answer-label">你的答案（輸入選項字母，例如 A）</div>
+      <div class="answer-row">
+        <input id="c2q2-input" class="single" type="text" autocomplete="off" placeholder="輸入 A、B、C 或 D">
+        <button class="primary" data-check="c2q2">批改</button>
+      </div>
+      <div id="c2q2-result" class="result" aria-live="polite"></div>
+      <button class="link-btn" data-reveal="c2q2">不作答，直接看詳解</button>
+      <div id="c2q2-explain" class="explain" hidden>
+        <h4>詳解</h4>
+        <p><strong>參考答案：B</strong></p>
+        <p>C++11 是 2011 年發布的大改版，加入了 <code>auto</code>、Lambda、智慧指標（如 <code>unique_ptr</code>、<code>shared_ptr</code>）與移動語意（Move Semantics）等功能，大幅改變了寫 C++ 的方式。</p>
+        <ul>
+          <li>C++98 與 C++03 是較早的版本，寫法較舊。</li>
+          <li>C++23 也很重要，但它是在 C++11 之後持續補充的版本，不是「分界點」。</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 第 2 章 第 3 題（概念題） -->
+    <div class="q">
+      <p>第 3 題（概念理解題）</p>
+      <p>為什麼遊戲引擎常用 C++ 來寫，而不是 Python？請用一兩句話說明。</p>
+      <div class="answer-label">你的答案（可以用自己的話回答）</div>
+      <div class="answer-row">
+        <textarea id="c2q3-input" placeholder="寫下你的答案..."></textarea>
+      </div>
+      <div style="margin-top:8px;"><button class="primary" data-check="c2q3">批改</button></div>
+      <div id="c2q3-result" class="result" aria-live="polite"></div>
+      <button class="link-btn" data-reveal="c2q3">不作答，直接看詳解</button>
+      <div id="c2q3-explain" class="explain" hidden>
+        <h4>詳解</h4>
+        <p><strong>參考答案（示例）：</strong>遊戲引擎每秒要做大量的計算與繪圖，對效能要求很高。C++ 執行速度快，而且可以控制記憶體與硬體資源；Python 雖然好寫，但執行速度較慢，多半用來寫工具或腳本。</p>
+        <p><strong>評分說明：</strong>網頁會檢查答案是否同時包含兩個重點：一是「效能、速度」相關的描述，二是「記憶體、硬體、底層、控制」相關的描述。</p>
+        <p><strong>延伸：</strong>很多遊戲引擎採用混合的做法：核心用 C++ 寫，遊戲邏輯或工具則使用腳本語言（例如 Lua 或 C#）。第 208 章會學習如何讓 C++ 與 Lua 互相溝通。</p>
+      </div>
+    </div>
+
+    <!-- 第 2 章 第 4 題（執行結果預測） -->
+    <div class="q">
+      <p>第 4 題（執行結果預測題）</p>
+      <p>假設程式中只有這一行：</p>
+      <pre>std::cout &lt;&lt; "C++ 很有趣";</pre>
+      <p>執行後，畫面上會顯示什麼文字？</p>
+      <div class="answer-label">你的答案（輸入文字，引號不用打）</div>
+      <div class="answer-row">
+        <input id="c2q4-input" class="single" type="text" autocomplete="off" placeholder="輸入畫面上顯示的文字">
+        <button class="primary" data-check="c2q4">批改</button>
+      </div>
+      <div id="c2q4-result" class="result" aria-live="polite"></div>
+      <button class="link-btn" data-reveal="c2q4">不作答，直接看詳解</button>
+      <div id="c2q4-explain" class="explain" hidden>
+        <h4>詳解</h4>
+        <p><strong>參考答案：C++ 很有趣</strong></p>
+        <p>引號「"」包住的內容會原樣顯示，引號本身不會出現在畫面上。<code>std::cout</code> 負責把內容輸出，<code>&lt;&lt;</code> 表示「把右邊的東西送到左邊」，最後的分號 <code>;</code> 代表這一行指令結束。</p>
+        <p>常見錯誤：</p>
+        <ul>
+          <li>忘記引號，寫成 <code>std::cout &lt;&lt; C++ 很有趣;</code>。電腦會把 C++ 當成一個名稱來找，而不是要顯示的文字，因此會產生錯誤。</li>
+          <li>忘記分號。C++ 的每一道指令通常都要以分號結束。</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <h3>10. 課後練習 <span class="tag">不需要電腦（手機即可）</span></h3>
+  <p><strong>找出 3 個用 C++ 寫成的軟體或遊戲</strong></p>
+  <ul>
+    <li>可以用手機搜尋，每個寫一句話說明它的用途。</li>
+    <li>猜猜看，它為什麼會選擇 C++ 而不是其他語言？</li>
+  </ul>
+
+  </details>
+
+  </details>
+
+  <p class="footer-note">下一章：第 3 章　編譯器、直譯器與執行流程（待建立）</p>
+</section>
+
+</main>
+
+<script>
+(function () {
+  /* ---------- 分頁切換（依網址的 #hash） ---------- */
+  var views = ["planning", "guide", "lessons"];
+  function showView() {
+    var name = (location.hash || "").replace("#", "");
+    if (views.indexOf(name) === -1) name = "planning";
+    views.forEach(function (v) {
+      document.getElementById(v).classList.toggle("active", v === name);
+    });
+    document.querySelectorAll(".tabs a").forEach(function (a) {
+      a.classList.toggle("active", a.getAttribute("data-tab") === name);
+    });
+    window.scrollTo(0, 0);
+  }
+  window.addEventListener("hashchange", showView);
+  showView();
+
+  /* ---------- 理解測驗：參考答案與判斷規則 ---------- */
+  var answerKey = {
+    q1: { type: "choice", answer: "B" },
+    c2q1: { type: "choice", answer: "B" },
+    c2q2: { type: "choice", answer: "B" },
+    c2q3: {
+      type: "concept",
+      groups: [
+        ["效能", "速度", "快"],
+        ["記憶體", "硬體", "底層", "控制"]
+      ]
+    },
+    c2q4: { type: "text", answer: "C++ 很有趣" },
+    q2: { type: "number", answer: "8" },
+    q3: { type: "number", answer: "3" },
+    q4: {
+      type: "concept",
+      // 每一組至少要包含其中一個關鍵字，四組全部符合才算通過
+      groups: [
+        ["明確", "清楚", "具體", "精確"],
+        ["溫度", "時間", "分鐘", "秒", "度", "數字", "條件"]
+      ]
+    }
+  };
+
+  function squeeze(s) {
+    return s.replace(/\s+/g, "").toUpperCase();
+  }
+
+  function gradeQuestion(id) {
+    var item = answerKey[id];
+    var input = document.getElementById(id + "-input");
+    var result = document.getElementById(id + "-result");
+    var explain = document.getElementById(id + "-explain");
+    var raw = input.value;
+
+    if (!raw.trim()) {
+      result.className = "result warn";
+      result.textContent = "請先輸入答案再批改。";
+      return;
+    }
+
+    var correct = false;
+    if (item.type === "choice") {
+      // 接受 "B"、"b"、"B."、"B 解決..." 等寫法，只看第一個字元
+      correct = squeeze(raw).charAt(0) === item.answer;
+    } else if (item.type === "text") {
+      correct = squeeze(raw) === squeeze(item.answer);
+    } else if (item.type === "number") {
+      correct = squeeze(raw) === item.answer;
+    } else {
+      correct = item.groups.every(function (group) {
+        return group.some(function (keyword) {
+          return raw.indexOf(keyword) !== -1;
+        });
+      });
+    }
+
+    if (correct) {
+      result.className = "result correct";
+      result.textContent = item.type === "concept"
+        ? "很好，你抓到了重點！"
+        : "答對了！";
+    } else {
+      result.className = "result wrong";
+      result.textContent = item.type === "concept"
+        ? "還不夠完整，請對照下方詳解補充。"
+        : "答錯了，請看下方詳解找出原因。";
+    }
+    explain.hidden = false;
+  }
+
+  function revealExplain(id) {
+    document.getElementById(id + "-explain").hidden = false;
+  }
+
+  document.querySelectorAll("[data-check]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      gradeQuestion(btn.getAttribute("data-check"));
+    });
+  });
+
+  document.querySelectorAll("[data-reveal]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      revealExplain(btn.getAttribute("data-reveal"));
+    });
+  });
+
+  // 單行輸入框按 Enter 也可以批改
+  document.querySelectorAll("input.single").forEach(function (input) {
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        gradeQuestion(input.id.replace("-input", ""));
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
